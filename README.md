@@ -4,9 +4,6 @@
 
 A small Python package for European investors who want to combine UCITS factor ETFs (small-cap value, momentum, quality, minimum volatility, emerging markets and so on). It estimates what each fund is exposed to, turns those exposures into expected returns under premia you can change, and then finds the best mix for the objective you pick. The objectives are the highest long-run growth rate (Kelly), the highest Sharpe ratio, the lowest volatility, or equal risk across value, profitability and momentum. Finally it simulates final wealth against MSCI World, with a lognormal Monte Carlo and with a block bootstrap of 35 years of factor history.
 
-Most of the code deals with a problem that comes before the optimisation. Several of the interesting funds have only seven years of returns, and many index histories are partly backtests. So the package also reports what the data can support and what they cannot.
-
-The package is called `factorgrowth`. Everything runs from the command line or from Python, on monthly data that ship with the repository and can be brought up to date with two scripts.
 
 ## Quick start
 
