@@ -26,7 +26,7 @@ Python 3.10 or later. The package runs in place too (`python -m factorgrowth ...
 
 ## The funds
 
-The model covers 29 return series. Eighteen of them form the default `investable` universe, meaning UCITS ETFs that a European retail investor can buy on an exchange today. The rest are kept for comparison: the Dimensional funds (sold through advisers), the US-listed AVES, the regional halves of the small-cap value proxy, and three funds whose series stop in 2022 or 2023. `python -m factorgrowth funds` prints the full list with tickers, costs and history.
+The model covers 29 return series. Eighteen of them form the default `investable` universe, meaning UCITS ETFs that a European retail investor can buy on an exchange today. `python -m factorgrowth funds` prints the full list with tickers, costs and history.
 
 | Code | Fund | Yahoo ticker | Series | History from |
 |---|---|---|---|---|
