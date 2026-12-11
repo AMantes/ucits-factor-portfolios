@@ -62,18 +62,18 @@ The expected annual return of fund $i$ over cash is
 \mu_i = b_i'\lambda - c_i + s_i ,
 ```
 
-where $\lambda$ are the factor premia, $c_i$ is the all-in cost of the fund (ongoing charge, trading costs and withholding-tax leakage against the net index) and $s_i$ is a structural alpha, the part of the return that loadings and costs do not explain.
+where $\lambda$ are the factor premia, $c_i$ is the all-in cost of the fund (ongoing charge, trading costs and withholding-tax leakage against the net index) and $s_i$ is a structural alpha (the intercept).
 
-The premia are long-run arithmetic estimates with a haircut for post-publication decay, 30% for size, value and profitability and 50% for momentum (McLean and Pontiff, 2016). They are assumptions, and every one of them can be changed in `assumptions.toml`.
+The premia are long-run arithmetic estimates with an assumed haircut for post-publication decay, 30% for size, value and profitability and 50% for momentum (McLean and Pontiff, 2016). These assumptions can be changed in `assumptions.toml`.
 
-The regression intercept $a_i$ is deliberately not used as an estimate of future alpha (the reason is below). Instead $s_i$ gets a prior $N(0, \tau^2)$ with $\tau = 0.5\%$ a year, and is updated with an estimate $\hat s_i$ from live returns only. For a fund's own NAV $\hat s_i = \hat a_i + c_i$. For an index series it is the intercept of the regression applied to the return difference against the benchmark of its block (MSCI World or MSCI EM IMI). With $\hat\sigma_i$ the standard error of $\hat s_i$,
+The regression intercept $a_i$ is not used as an estimate of future alpha. Instead $s_i$ gets a prior $N(0, \tau^2)$ with $\tau = 0.5\%$ a year, and is updated with an estimate $\hat s_i$ from live returns. For a fund's own NAV $\hat s_i = \hat a_i + c_i$. For an index series it is the intercept of the regression applied to the return difference against the benchmark of its block (MSCI World or MSCI EM IMI). With $\hat\sigma_i$ the standard error of $\hat s_i$,
 
 ```math
 \mathrm{E}[s_i \mid \text{data}] = \frac{\tau^2}{\tau^2 + \hat\sigma_i^2}\,\hat s_i, \qquad
 \mathrm{Var}[s_i \mid \text{data}] = \frac{\tau^2 \hat\sigma_i^2}{\tau^2 + \hat\sigma_i^2}.
 ```
 
-This is the Bayesian treatment of fund alpha of Baks, Metrick and Wachter (2001) and Pástor and Stambaugh (2002) in its simplest form. Setting $\tau = 0$ means costs only. A very large $\tau$ takes the measured intercepts at face value.
+This is the Bayesian approach of a fund's alpha from Baks, Metrick and Wachter (2001) and Pástor and Stambaugh (2002) in its simplest form. Setting $\tau = 0$ replaces the Bayesian alpha with a total costs only intercept.
 
 ### 3. Covariance
 
