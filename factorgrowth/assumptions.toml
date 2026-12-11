@@ -1,0 +1,436 @@
+# Every assumption of the model lives in this file.
+# Copy it with  python -m factorgrowth init my_assumptions.toml , edit the copy and pass it with --config.
+# Rates are annual and in decimals (0.01 = 1%). Months are written YYYY-MM.
+
+title = "Base case"
+
+[spec]
+# Regressors for developed-market funds. Use "HML" instead of "HMLD" for the Fama-French value factor,
+# and add "CMA" for the full five-factor model plus momentum.
+factors = ["MKT", "SMB", "HMLD", "RMW", "WML"]
+# Regressors for emerging-market funds.
+em_factors = ["EM_MKT", "EM_SMB", "EM_HML", "EM_RMW", "EM_WML"]
+factor_cov_start = "1991-07"     # first month of the joint factor covariance (it runs to the last complete month)
+residual_correlation = "estimated"   # "none" treats the regression residuals of different funds as uncorrelated
+min_overlap = 36                 # months two funds need in common before their residual correlation is estimated
+benchmark = "WORLD"              # the portfolio everything is compared with
+
+[spec.alpha_benchmarks]
+# For an index series, evidence on alpha is the intercept of the return difference to this benchmark.
+dm = "WORLD"
+em = "IS3N"
+
+[premia]
+# Arithmetic long-run factor premia before the haircut. Developed markets after 1990, emerging markets
+# after 1992, United States before 1990, blended. The emerging-market style premia equal the developed ones.
+MKT = 0.0509
+SMB = 0.0149
+HML = 0.0356
+HMLD = 0.0356
+RMW = 0.0356
+CMA = 0.0356
+WML = 0.0839
+EM_MKT = 0.0610
+EM_SMB = 0.0149
+EM_HML = 0.0356
+EM_RMW = 0.0356
+EM_CMA = 0.0356
+EM_WML = 0.0839
+
+[haircut]
+# Multiplier for post-publication decay (1 = none): 0.7 for the style premia, 0.5 for momentum.
+MKT = 1.0
+SMB = 0.7
+HML = 0.7
+HMLD = 0.7
+RMW = 0.7
+CMA = 0.7
+WML = 0.5
+EM_MKT = 1.0
+EM_SMB = 0.7
+EM_HML = 0.7
+EM_RMW = 0.7
+EM_CMA = 0.7
+EM_WML = 0.5
+
+[alpha]
+# Alpha of a fund = structural alpha - cost. The structural alpha has a normal prior with mean zero and
+# standard deviation tau, and is updated with the intercept measured on live returns.
+# tau = 0 means costs only; a very large tau means the measured intercepts are taken at face value.
+tau = 0.005
+
+[uncertainty]
+n_draws = 2000
+seed = 20261209
+premium_years = 35.9        # length of the sample behind the premia; sets their sampling error
+premium_sd_scale = 1.0      # multiplies the sampling error of the premia (0 switches it off)
+
+[universe]
+# Funds a UCITS investor can buy directly. Left out: the Dimensional funds (sold through advisers),
+# AVES (US-listed), the regional ZPRX and ZPRV (ZPRXV combines them), and PSWD, DGSE and 6PSK, whose
+# series end in 2022-2023.
+investable = ["WORLD", "IWMO", "JPGL", "AVWS", "AVWC", "IUSN", "IS3S", "WVAL", "IS3Q", "IQQ0", "QDVW",
+              "IFSW", "ZPRXV", "IS3N", "AVEM", "EMMV", "5MVL", "FLXE"]
+base = ["WORLD", "IWMO", "JPGL", "AVWS", "AVWC", "AVEM"]
+default = "investable"
+
+[objectives]
+default = "growth"
+parity_factors = ["HMLD", "RMW", "WML"]   # value, profitability and momentum
+parity_min_exposure = 0.05                # each parity factor needs at least this loading
+
+[simulation]
+years = 30
+horizons = [5, 10, 20, 30]
+n_paths = 10000              # bootstrap paths
+mean_block = 24              # months, mean block length of the stationary bootstrap
+normals_per_draw = 250       # Monte Carlo draws of returns per draw of the parameters
+seed = 1
+
+[report]
+ridge = ["AVWS", "IWMO"]                     # two funds whose mixes are traced out
+reference = "60/40 AVWS/IWMO"                # portfolio whose loss is reported under every scenario
+breakevens = [["EM_MKT", "5MVL"], ["WML", "IWMO"], ["HMLD", "AVWS"], ["RMW", "IS3Q"]]
+bootstrap_funds = ["AVWS", "AVWC"]           # short histories: compare standard errors and split the sample
+rolling_funds = ["WORLD", "IWMO", "JPGL"]    # long histories: stability of loadings across rolling windows
+rolling_window = 84
+n_boot = 2000
+leave_out = ["2020-02", "2020-03", "2020-04"]
+short_window_start = "2019-10"               # the Avantis window, used to judge correlations on short samples
+
+[report.spanning]                            # how far is a fund a mix of other funds?
+AVWC = ["WORLD", "AVWS"]
+JPGL = ["WORLD", "AVWS"]
+
+# ---------------------------------------------------------------------------------------------------
+# Funds
+#   block   "dm" loads on [spec].factors, "em" on [spec].em_factors, "dmem" on both markets
+#           (the developed factors plus EM_MKT)
+#   series  "nav": a fund's own returns, costs are inside the series
+#           "net_index": an index net of withholding tax, fund costs are not inside the series
+#           "benchmark": the reference of its block, structural alpha zero by definition
+#   cost    all-in annual cost against the net index (ongoing charge, trading costs, tax leakage)
+#   start, end   regression sample (default: every month with data)
+#   live_start   first month that counts as evidence on alpha (default: start)
+#   se_multiplier  widens loading uncertainty for short histories
+#   yahoo   Yahoo Finance ticker used by scripts/update_etf_returns.py (leave out if there is none)
+# ---------------------------------------------------------------------------------------------------
+
+[funds.WORLD]
+label = "iShares Core MSCI World"
+block = "dm"
+series = "benchmark"
+cost = 0.0042
+yahoo = "IWDA.L"
+
+[funds.IWMO]
+label = "iShares MSCI World Momentum"
+block = "dm"
+series = "net_index"
+cost = 0.0051
+live_start = "2014-01"       # the index went live in December 2013
+yahoo = "IWMO.L"
+
+[funds.JPGL]
+label = "JPMorgan Global Equity Multi-Factor"
+block = "dm"
+series = "net_index"
+cost = 0.0071
+live_start = "2019-07"       # the ETF launched in July 2019
+yahoo = "JPGL.L"
+
+[funds.AVWS]
+label = "Avantis Global Small Cap Value"
+block = "dm"
+series = "nav"
+cost = 0.0076
+se_multiplier = 1.5
+yahoo = "AVWS.DE"
+
+[funds.AVWC]
+label = "Avantis Global Equity"
+block = "dm"
+series = "nav"
+cost = 0.0050
+se_multiplier = 1.5
+yahoo = "AVWC.DE"
+
+[funds.IUSN]
+label = "iShares MSCI World Small Cap"
+block = "dm"
+series = "net_index"
+cost = 0.0053
+live_start = "2019-10"
+yahoo = "WSML.L"
+
+[funds.IS3S]
+label = "iShares MSCI World Value Factor"
+block = "dm"
+series = "net_index"
+cost = 0.0064
+live_start = "2019-10"
+yahoo = "IWVL.L"
+
+[funds.PSWD]
+label = "Invesco FTSE RAFI All-World 3000"
+block = "dm"
+series = "net_index"
+cost = 0.0077
+live_start = "2019-10"
+
+[funds.WVAL]
+label = "SPDR MSCI World Value"
+block = "dm"
+series = "net_index"
+cost = 0.0067
+live_start = "2019-10"
+yahoo = "WVAL.L"
+
+[funds.IS3Q]
+label = "iShares MSCI World Quality Factor"
+block = "dm"
+series = "net_index"
+cost = 0.0051
+live_start = "2019-10"
+yahoo = "IWQU.L"
+
+[funds.IQQ0]
+label = "iShares MSCI World Minimum Volatility"
+block = "dm"
+series = "net_index"
+cost = 0.0064
+live_start = "2019-10"
+yahoo = "IQQ0.DE"
+
+[funds.QDVW]
+label = "iShares MSCI World Quality Dividend"
+block = "dm"
+series = "net_index"
+cost = 0.0087
+live_start = "2019-10"
+yahoo = "WQDV.L"
+
+[funds.IFSW]
+label = "iShares World Equity Multifactor"
+block = "dm"
+series = "net_index"
+cost = 0.0055
+live_start = "2019-10"
+yahoo = "IFSW.L"
+
+[funds.ZPRXV]
+label = "MSCI World Small Cap Value Weighted (ZPRX + ZPRV)"
+block = "dm"
+series = "net_index"
+cost = 0.0062
+live_start = "2019-10"
+
+[funds.ZPRX]
+label = "SPDR MSCI Europe Small Cap Value Weighted"
+block = "dm"
+series = "net_index"
+cost = 0.0062
+live_start = "2019-10"
+yahoo = "ZPRX.DE"
+
+[funds.ZPRV]
+label = "SPDR MSCI USA Small Cap Value Weighted"
+block = "dm"
+series = "net_index"
+cost = 0.0063
+live_start = "2019-10"
+yahoo = "ZPRV.DE"
+
+[funds.GTV]
+label = "Dimensional Global Targeted Value"
+block = "dm"
+series = "nav"
+cost = 0.0084
+
+[funds.WEF]
+label = "Dimensional World Equity"
+block = "dmem"
+series = "nav"
+cost = 0.0073
+
+[funds.GCE]
+label = "Dimensional Global Core Equity"
+block = "dm"
+series = "nav"
+cost = 0.0065
+
+[funds.IS3N]
+label = "iShares Core MSCI EM IMI"
+block = "em"
+series = "benchmark"
+cost = 0.0043
+yahoo = "EIMI.L"
+
+[funds.AVEM]
+label = "Avantis Emerging Markets Equity"
+block = "em"
+series = "nav"
+cost = 0.0112
+se_multiplier = 1.5
+yahoo = "AVEM.L"
+
+[funds.EMMV]
+label = "iShares MSCI EM Minimum Volatility"
+block = "em"
+series = "net_index"
+cost = 0.0105
+live_start = "2019-10"
+yahoo = "EUNZ.DE"
+
+[funds."5MVL"]
+label = "iShares MSCI EM Value Factor"
+block = "em"
+series = "net_index"
+cost = 0.0119
+live_start = "2019-10"
+yahoo = "EMVL.L"
+
+[funds.FLXE]
+label = "Franklin Emerging Markets Multi-Factor"
+block = "em"
+series = "net_index"
+cost = 0.0104
+live_start = "2019-10"
+yahoo = "FLXE.DE"
+
+[funds.DGSE]
+label = "WisdomTree EM SmallCap Dividend"
+block = "em"
+series = "net_index"
+cost = 0.0148
+live_start = "2019-10"
+
+[funds.EMV]
+label = "Dimensional Emerging Markets Value"
+block = "em"
+series = "nav"
+cost = 0.0118
+
+[funds.EMTV]
+label = "Dimensional EM Targeted Value"
+block = "em"
+series = "nav"
+cost = 0.0129
+
+[funds."6PSK"]
+label = "Invesco FTSE RAFI Emerging Markets"
+block = "em"
+series = "net_index"
+cost = 0.0118
+live_start = "2019-10"
+
+[funds.AVES]
+label = "Avantis Emerging Markets Value (US-listed)"
+block = "em"
+series = "nav"
+cost = 0.0076
+se_multiplier = 1.5
+yahoo = "AVES"
+
+# ---------------------------------------------------------------------------------------------------
+# Portfolios evaluated next to the optimal ones (weights must sum to 1).
+# ---------------------------------------------------------------------------------------------------
+
+[portfolios."60/40 AVWS/IWMO"]
+AVWS = 0.60
+IWMO = 0.40
+
+[portfolios."Equal weight AVWS/IWMO/JPGL"]
+AVWS = 0.3334
+IWMO = 0.3333
+JPGL = 0.3333
+
+[portfolios."AVWC alone"]
+AVWC = 1.0
+
+[portfolios."MSCI World"]
+WORLD = 1.0
+
+# ---------------------------------------------------------------------------------------------------
+# Scenarios. Each lists only what differs from the assumptions above.
+# ---------------------------------------------------------------------------------------------------
+
+[scenarios."Fama-French HML instead of HML Devil".spec]
+factors = ["MKT", "SMB", "HML", "RMW", "WML"]
+
+[scenarios."No size premium".premia]
+SMB = 0.0
+EM_SMB = 0.0
+
+[scenarios."No value premium".premia]
+HML = 0.0
+HMLD = 0.0
+EM_HML = 0.0
+
+[scenarios."No momentum premium".premia]
+WML = 0.0
+EM_WML = 0.0
+
+[scenarios."No haircuts".haircut]
+SMB = 1.0
+HML = 1.0
+HMLD = 1.0
+RMW = 1.0
+CMA = 1.0
+WML = 1.0
+EM_SMB = 1.0
+EM_HML = 1.0
+EM_RMW = 1.0
+EM_CMA = 1.0
+EM_WML = 1.0
+
+[scenarios."Style premia halved".haircut]
+SMB = 0.5
+HML = 0.5
+HMLD = 0.5
+RMW = 0.5
+CMA = 0.5
+WML = 0.5
+EM_SMB = 0.5
+EM_HML = 0.5
+EM_RMW = 0.5
+EM_CMA = 0.5
+EM_WML = 0.5
+
+[scenarios."Developed sample means 1990-2026, no haircut".premia]
+MKT = 0.0711
+SMB = 0.0027
+HML = 0.0329
+HMLD = 0.0362
+RMW = 0.0351
+WML = 0.0666
+EM_MKT = 0.0819
+
+[scenarios."Developed sample means 1990-2026, no haircut".haircut]
+SMB = 1.0
+HML = 1.0
+HMLD = 1.0
+RMW = 1.0
+CMA = 1.0
+WML = 1.0
+
+[scenarios."Emerging-market premium 2 points higher".premia]
+EM_MKT = 0.0810
+
+[scenarios."Alpha: costs only".alpha]
+tau = 0.0
+
+[scenarios."Alpha: prior s.d. 2%".alpha]
+tau = 0.02
+
+[scenarios."Alpha: live intercepts as estimated".alpha]
+tau = 10.0
+
+[scenarios."Loadings from live periods only".funds.IWMO]
+start = "2014-01"
+
+[scenarios."Loadings from live periods only".funds.JPGL]
+start = "2019-07"
+
+[scenarios."Uncorrelated residuals".spec]
+residual_correlation = "none"

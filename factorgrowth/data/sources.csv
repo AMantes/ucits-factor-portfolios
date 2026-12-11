@@ -1,0 +1,51 @@
+fund,start,end,source
+WORLD,1990-07,2026-10,MSCI World net total return index (source spreadsheet)
+IWMO,1994-07,2026-10,MSCI World Momentum net index (source spreadsheet); the index went live in December 2013 and earlier values are a backtest
+JPGL,2001-04,2023-07,JP Morgan Diversified Factor Global Developed net index (source spreadsheet); the ETF launched in July 2019 and earlier values are a backtest
+JPGL,2023-08,2026-10,JPGL ETF total return in USD on the London Stock Exchange
+AVWS,2019-10,2026-10,Avantis Global Small Cap Value UCITS ETF NAV from its launch in September 2024; earlier months are a proxy built from US-listed Avantis funds (source spreadsheet)
+AVWC,2019-10,2026-10,Avantis Global Equity UCITS ETF NAV from its launch in September 2024; earlier months are a proxy built from US-listed Avantis funds (source spreadsheet)
+AVEM,2019-10,2026-10,Avantis Emerging Markets Equity UCITS ETF NAV from its launch in December 2024; earlier months are a proxy built from US-listed Avantis funds (source spreadsheet)
+IUSN,2001-01,2026-10,MSCI World Small Cap net index (source spreadsheet)
+IS3S,1997-12,2026-10,MSCI World Enhanced Value net index (source spreadsheet)
+PSWD,2007-09,2023-01,FTSE RAFI Developed index series (source spreadsheet); ends in 2023
+WVAL,1998-12,2026-10,MSCI World Value net index (source spreadsheet)
+IS3Q,1994-07,2026-10,MSCI World Sector Neutral Quality net index (source spreadsheet)
+IQQ0,1990-07,2026-10,MSCI World Minimum Volatility net index (source spreadsheet)
+QDVW,2010-06,2026-10,MSCI World Quality Dividend ESG net index (source spreadsheet)
+IFSW,1998-12,2026-10,STOXX Global Equity Factor index series (source spreadsheet)
+ZPRXV,1994-07,2026-10,MSCI World Small Cap Value Weighted proxy combining the ZPRX and ZPRV indices (source spreadsheet)
+GTV,2008-03,2026-10,Dimensional Global Targeted Value fund NAV (source spreadsheet)
+WEF,2011-10,2026-10,Dimensional World Equity fund NAV (source spreadsheet)
+GCE,2008-11,2026-10,Dimensional Global Core Equity fund NAV (source spreadsheet)
+ZPRX,2001-04,2026-10,MSCI Europe Small Cap Value Weighted net index (source spreadsheet)
+ZPRV,2001-04,2026-10,MSCI USA Small Cap Value Weighted net index (source spreadsheet)
+IS3N,2001-04,2026-10,MSCI Emerging Markets IMI net index (source spreadsheet)
+EMMV,2001-04,2026-10,MSCI Emerging Markets Minimum Volatility net index (source spreadsheet)
+5MVL,2001-04,2026-10,MSCI Emerging Markets Enhanced Value net index (source spreadsheet)
+FLXE,2002-12,2026-10,LibertyQ Emerging Markets index series (source spreadsheet)
+DGSE,2008-07,2022-12,WisdomTree Emerging Markets SmallCap Dividend index series (source spreadsheet); ends in 2022
+EMV,2005-11,2026-10,Dimensional Emerging Markets Value fund NAV (source spreadsheet)
+EMTV,2007-05,2026-10,Dimensional Emerging Markets Targeted Value fund NAV (source spreadsheet)
+6PSK,2007-04,2023-08,FTSE RAFI Emerging Markets index series (source spreadsheet); a splice break in 2008-06 is removed; ends in 2023
+AVES,2021-10,2026-10,Avantis Emerging Markets Value ETF (US-listed) NAV (source spreadsheet)
+WORLD,2026-11,2026-11,Yahoo Finance IWDA.L adjusted close in USD
+IWMO,2026-11,2026-11,"Yahoo Finance IWMO.L adjusted close in USD, fund cost added back"
+JPGL,2026-11,2026-11,"Yahoo Finance JPGL.L adjusted close in USD, fund cost added back"
+AVWS,2026-11,2026-11,Yahoo Finance AVWS.DE adjusted close in USD
+AVWC,2026-11,2026-11,Yahoo Finance AVWC.DE adjusted close in USD
+IUSN,2026-11,2026-11,"Yahoo Finance WSML.L adjusted close in USD, fund cost added back"
+IS3S,2026-11,2026-11,"Yahoo Finance IWVL.L adjusted close in USD, fund cost added back"
+WVAL,2026-11,2026-11,"Yahoo Finance WVAL.L adjusted close in USD, fund cost added back"
+IS3Q,2026-11,2026-11,"Yahoo Finance IWQU.L adjusted close in USD, fund cost added back"
+IQQ0,2026-11,2026-11,"Yahoo Finance IQQ0.DE adjusted close in USD, fund cost added back"
+QDVW,2026-11,2026-11,"Yahoo Finance WQDV.L adjusted close in USD, fund cost added back"
+IFSW,2026-11,2026-11,"Yahoo Finance IFSW.L adjusted close in USD, fund cost added back"
+ZPRX,2026-11,2026-11,"Yahoo Finance ZPRX.DE adjusted close in USD, fund cost added back"
+ZPRV,2026-11,2026-11,"Yahoo Finance ZPRV.DE adjusted close in USD, fund cost added back"
+IS3N,2026-11,2026-11,Yahoo Finance EIMI.L adjusted close in USD
+AVEM,2026-11,2026-11,Yahoo Finance AVEM.L adjusted close in USD
+EMMV,2026-11,2026-11,"Yahoo Finance EUNZ.DE adjusted close in USD, fund cost added back"
+5MVL,2026-11,2026-11,"Yahoo Finance EMVL.L adjusted close in USD, fund cost added back"
+FLXE,2026-11,2026-11,"Yahoo Finance FLXE.DE adjusted close in USD, fund cost added back"
+AVES,2026-11,2026-11,Yahoo Finance AVES adjusted close in USD
